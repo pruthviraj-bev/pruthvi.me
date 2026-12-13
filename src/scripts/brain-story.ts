@@ -9,12 +9,19 @@ const saveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).conn
 let lite=Boolean(saveData);try{lite ||=localStorage.getItem('brain-story-lite')==='true'}catch{}
 const catCopy=document.querySelector<HTMLElement>('.cat-copy')!;
 const input:StoryInput={progress:0};
-let dispose:(()=>void)|undefined,loading=false,failed=false,visible=true,scheduled=0,anchorX=0,anchorY=0,height=0,range=0,p=0;
+let dispose:(()=>void)|undefined,loading=false,failed=false,visible=true,scheduled=0,anchorX=0,anchorY=0,height=0,range=0,p=0,smoothP=0,lastSampleT=0;
 function paint(node:HTMLElement,opacity:number,y=0){node.style.opacity=String(opacity);node.style.visibility=opacity>.001?'visible':'hidden';node.style.transform=`translateY(${y}px)`;}
 const chapterNodes=['radio','box','continuity','system','software','creation'].map(n=>document.querySelector<HTMLElement>('.'+n+'-copy')!);
 const expandedMobile=document.querySelector<HTMLElement>('.expanded-mobile')!,expandedStill=document.querySelector<HTMLImageElement>('.expanded-still')!,connection=document.querySelector<SVGElement>('.connection-path')!,connectionLine=connection.querySelector('path')!,signal=connection.querySelector('circle')!,result=document.querySelector<HTMLElement>('.mobile-result')!;
 function sample(){
- p=range?clamp(-film.getBoundingClientRect().top/range):0;input.progress=p;film.dataset.progress=p.toFixed(5);const whole=p;p=Math.min(1,p/.34);
+ const target=range?clamp(-film.getBoundingClientRect().top/range):0;
+ // Smooth wheel/trackpad scrolling: ease progress toward the scroll target.
+ // Large jumps (keyboard, scrollbar, programmatic seeks, reload restore)
+ // snap instantly so positioning stays exact; small deltas glide.
+ const now=performance.now(),dt=Math.min(100,Math.max(1,now-(lastSampleT||now)));lastSampleT=now;
+ if(prefersReduced()||Math.abs(target-smoothP)>.02)smoothP=target;
+ else{smoothP+=(target-smoothP)*(1-Math.exp(-dt*9));if(Math.abs(target-smoothP)<.0004)smoothP=target;}
+ input.progress=smoothP;film.dataset.progress=smoothP.toFixed(5);const whole=smoothP;p=Math.min(1,whole/.34);
  const push=phase(p,.17,.31),dark=phase(p,.22,.26);
  figure.style.transform=`translate(${-push*innerWidth*.08}px,${push*height*.08}px) rotate(${3*(1-push)}deg) scale(${1+push*.28})`;
  figure.style.opacity=String(1-phase(p,.355,.40));paint(opening,1-phase(p,.16,.27),-35*push);
@@ -41,6 +48,7 @@ function sample(){
  const point=connectionLine.getPointAtLength(connectionLine.getTotalLength()*phase(whole,.615,.655));signal.setAttribute('cx',String(point.x));signal.setAttribute('cy',String(point.y));
  result.textContent=whole<.58?'':whole<.615?'The ESP32-S3 settles into the breadboard.':whole<.65?'The display, buttons and jumper wires connect.':whole<.70?'Yes, the display says hello.':whole<.744?'From a small screen to software.':whole<.89?'Interface → interaction → state → data':whole<.945?'Ready to explore.':'An interaction changes the state. The idea moves to Now.';
  p=whole;paint(catCopy,phase(p,.658,.671)*(1-phase(p,.683,.692)));if(visible&&!document.hidden&&p>.10)input.refresh?.();drawDust();
+ if(Math.abs(target-smoothP)>.0004&&visible&&!document.hidden)request();
 }
 function measure(){
  figure.style.transform='rotate(3deg)';const r=figure.getBoundingClientRect(),v=viewport.getBoundingClientRect();anchorX=r.left+r.width*.50;anchorY=r.top-v.top+r.width*.20;height=viewport.clientHeight;range=film.offsetHeight-height;sample();
