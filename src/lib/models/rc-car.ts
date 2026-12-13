@@ -57,26 +57,49 @@ export function createPropeller(m:Materials){
 }
 export function createMotor(m:Materials){
  const p=new T.Group();p.name='motor';
- // Axis and pivot run along local Z through the shaft centre; shaft exits -Z.
- lathe(p,m.brushedSteel,[0,0,0],[[.001,-.40],[.16,-.40],[.225,-.365],[.255,-.30],[.265,-.18],[.265,.18],[.255,.26],[.225,.315],[.15,.34],[.001,.34]],48);
- for(const z of [-.14,.16])mesh(p,new T.TorusGeometry(.266,.007,6,48),m.dark,[0,0,z]);
- // Front endbell, brass bush and shaft with a circlip groove.
- lathe(p,m.steelDark,[0,0,0],[[.001,-.52],[.10,-.52],[.17,-.48],[.205,-.42],[.21,-.38],[.001,-.38]],40);
- cylinder(p,m.brass,[0,0,-.53],.075,.05);
- mesh(p,new T.TorusGeometry(.05,.012,6,32),m.chromeTrim,[0,0,-.555]);
- cylinder(p,m.steelDark,[0,0,-.675],.032,.25);
- mesh(p,new T.TorusGeometry(.033,.006,5,24),m.dark,[0,0,-.73]);
- // Rear endbell with blue cap, soldered spade terminals and brush caps.
- lathe(p,m.dark,[0,0,0],[[.001,.52],[.12,.52],[.20,.47],[.235,.42],[.235,.36],[.001,.36]],40);
- cylinder(p,m.blue,[0,0,.515],.10,.03);
- for(const x of [-1,1]){
-  block(p,m.copper,[x*.16,0,.52],[.07,.05,.20],.01);
-  cylinder(p,m.dark,[x*.16,0,.615],.017,.014);
-  sphere(p,m.metal,[x*.16,0,.44],.03,[1,1,.6]);
-  cylinder(p,m.dark,[x*.262,0,.16],.05,.035,[0,0,Math.PI/2]);
+ const zinc=m.metal.clone();zinc.color.set('#BCC3C6');zinc.roughness=.59;zinc.metalness=.74;zinc.bumpMap=m.cream.bumpMap;zinc.bumpScale=.004;
+ m.metal.addEventListener('dispose',()=>zinc.dispose());
+ // Flattened circular stamped can, rather than a rounded rectangular box.
+ // Local shaft axis/tip and story attachment contract remain unchanged.
+ function profile(r=.30,flat=.235){
+  const s=new T.Shape(),a=Math.asin(flat/r),x=Math.sqrt(r*r-flat*flat);
+  s.moveTo(-x,flat);s.lineTo(x,flat);s.absarc(0,0,r,a,-a,true);
+  s.lineTo(-x,-flat);s.absarc(0,0,r,Math.PI+a,Math.PI-a,true);s.closePath();return s;
  }
- // Eight ventilation slots around the front barrel.
- for(let k=0;k<8;k++){const a=k*Math.PI/4;block(p,m.dark,[Math.sin(a)*.256,Math.cos(a)*.256,-.28],[.13,.018,.17],.007,[0,0,-a]);}
+ function extrude(shape:T.Shape,depth:number,z:number,material:T.Material,bevel=.009){
+  const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:4,curveSegments:28,steps:1});g.translate(0,0,z-depth/2);return mesh(p,g,material);
+ }
+ extrude(profile(),.73,-.055,zinc);
+ // Shallow stamped front with actual ventilation apertures and rolled lip.
+ const front=profile(.298,.233);
+ for(const side of [-1,1]){const h=new T.Path();h.absellipse(side*.245,-.035,.021,.045,0,Math.PI*2,true,.25*side);front.holes.push(h);}
+ extrude(front,.018,-.434,zinc,.006);
+ for(const side of [-1,1]){const o=mesh(p,new T.CircleGeometry(.046,24),m.dark,[side*.245,-.035,-.452],[0,Math.PI,0]);o.scale.x=.5;}
+ cylinder(p,m.metal,[0,0,-.46],.090,.026);
+ cylinder(p,m.steelDark,[0,0,-.477],.051,.007);
+ cylinder(p,m.metal,[0,0,-.638],.029,.314);
+ sphere(p,m.metal,[0,0,-.795],.029,[1,1,.25]);
+ // Rounded moulded red endbell follows the can's curved sides.
+ extrude(profile(.299,.232),.135,.387,m.paintRed,.018);
+ cylinder(p,m.paintRed,[0,0,.477],.164,.075);
+ cylinder(p,m.paintRed,[0,0,.52],.137,.016);
+ cylinder(p,m.metal,[0,0,.537],.027,.018);
+ block(p,m.dark,[0,.075,.533],[.13,.018,.006],.005);
+ for(const side of [-1,1]){
+  // Side brush recess and the folded steel retaining tongue.
+  block(p,m.red,[side*.272,-.015,.41],[.035,.08,.095],.014);
+  block(p,m.dark,[side*.293,-.01,.325],[.008,.042,.04],.005);
+  block(p,m.metal,[side*.298,-.065,.313],[.012,.035,.085],.004);
+ }
+ // Cream insulating bridge lies across the top, with pierced brass terminals.
+ block(p,m.cream,[0,.254,.385],[.34,.042,.115],.018);
+ for(const side of [-1,1]){
+  const tab=new T.Shape();tab.moveTo(-.067,-.033);tab.lineTo(.067,-.033);tab.quadraticCurveTo(.085,0,.067,.033);tab.lineTo(-.067,.033);tab.closePath();
+  const hole=new T.Path();hole.absellipse(side*.035,0,.022,.018,0,Math.PI*2,true,0);tab.holes.push(hole);
+  const g=new T.ExtrudeGeometry(tab,{depth:.007,bevelEnabled:true,bevelSize:.001,bevelThickness:.001,bevelSegments:1,curveSegments:16});
+  mesh(p,g,m.brass,[side*.215,.249,.385],[-Math.PI/2,0,0]);
+  sphere(p,m.metal,[side*.16,0,.49],.019,[1,.65,1]);
+ }
  mergeGroup(p);return p;
 }
 function wheel(m:Materials){

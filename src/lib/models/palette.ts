@@ -1,3 +1,4 @@
+import {applySurfaceDetail} from './surface-detail';
 import {MeshPhysicalMaterial,MeshStandardMaterial,DoubleSide} from 'three';
 
 // Shared miniature-material standard for the brain-story collection.
@@ -7,7 +8,7 @@ import {MeshPhysicalMaterial,MeshStandardMaterial,DoubleSide} from 'three';
 // narrative models keep working. Paints use a clearcoat physical material;
 // metals are separated into brushed / polished / dark steel so nothing reads
 // as chrome-plastic. See docs/MODEL_HANDOFF.md.
-export function createMaterials(){return {
+export function createMaterials(){const materials={
  cream:new MeshStandardMaterial({color:'#E8DFC9',roughness:.42,metalness:.04,side:DoubleSide}),
  paintCream:new MeshPhysicalMaterial({color:'#E8DFC9',roughness:.38,metalness:0,clearcoat:.55,clearcoatRoughness:.32,side:DoubleSide}),
  blue:new MeshStandardMaterial({color:'#738A9B',roughness:.36,metalness:.3}),
@@ -25,5 +26,5 @@ export function createMaterials(){return {
  pcb:new MeshStandardMaterial({color:'#496574',roughness:.65,metalness:.16}),
  lensCream:new MeshStandardMaterial({color:'#F3EFE7',roughness:.24,metalness:.05,emissive:'#6B5B3E',emissiveIntensity:.18}),
  amberLens:new MeshStandardMaterial({color:'#C97F3D',roughness:.3,metalness:.05,emissive:'#5A3410',emissiveIntensity:.15}),
-};}
+};applySurfaceDetail(materials);return materials;}
 export type Materials=ReturnType<typeof createMaterials>;

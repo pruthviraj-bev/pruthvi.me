@@ -1,3 +1,4 @@
+import {cardboard} from './cardboard';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rounded,tube} from './geometry';
@@ -75,27 +76,7 @@ export function radio(m:Materials){
 }
 export function collectionBox(m:Materials){
  const root=new T.Group(),box=new T.Group(),lid=new T.Group();root.name='collection-box';root.add(box,lid);
- // Carcass: blue base, cream walls with inner liner, rolled rim, corner protectors.
- slab(box,m.blue,[0,.02,0],[3.2,.16,2.2],.08);slab(box,m.dark,[0,.13,0],[2.95,.05,1.95],.04);
- for(const x of [-1.53,1.53]){slab(box,m.cream,[x,.61,0],[.15,1.1,2.2],.045);slab(box,m.cream,[x*.94,.60,0],[.05,.95,1.9],.02);}
- for(const z of [-1.03,1.03]){slab(box,m.cream,[0,.61,z],[3.2,1.1,.15],.045);slab(box,m.cream,[0,.60,z*.905],[2.95,.95,.05],.02);}
- for(const z of [-1.03,1.03])slab(box,m.blue,[0,1.17,z],[3.3,.08,.22],.03);
- for(const x of [-1.53,1.53])slab(box,m.blue,[x,1.17,0],[.22,.08,2.3],.03);
- for(const x of [-1.53,1.53])for(const z of [-1.03,1.03])slab(box,m.dark,[x,.62,z],[.18,1.0,.18],.04);
- for(const x of [-1.35,1.35])for(const z of [-.85,.85])disc(box,m.dark,[x,-.09,z],.07,.07,[0,0,0]);
- // Front latches with centre hasp, strap handle with vermilion grip, side handles.
- for(const x of [-.85,.85]){slab(box,m.paintRed,[x,.87,-1.12],[.25,.30,.08],.025);slab(box,m.brushedSteel,[x,.87,-1.17],[.10,.15,.028],.01);}
- slab(box,m.brushedSteel,[0,.95,-1.13],[.16,.22,.03],.01);
- piece(box,new T.TorusGeometry(.07,.018,6,20),m.brushedSteel,[0,.80,-1.16]);
- for(const x of [-.3,.3])slab(box,m.dark,[x,.62,-1.12],[.12,.16,.06],.02);
- disc(box,m.dark,[0,.58,-1.22],.045,.72,[0,0,Math.PI/2]);disc(box,m.paintRed,[0,.58,-1.22],.055,.3,[0,0,Math.PI/2]);
- for(const s of [-1,1])piece(box,new T.TorusGeometry(.22,.035,8,24,Math.PI),m.dark,[s*1.62,.68,0],[0,0,s>0?-Math.PI/2:Math.PI/2]);
- // Lid on its rear pivot: lined underside, rim strips, enamel badge on top.
- lid.position.set(0,1.18,1.08);
- slab(lid,m.blue,[0,.03,-1.08],[3.35,.15,2.35],.08);slab(lid,m.cream,[0,-.06,-1.08],[3.1,.06,2.1],.03);
- for(const z of [-1.08-1.13,-1.08+1.13])slab(lid,m.blue,[0,-.02,z],[3.35,.07,.08],.02);
- for(const x of [-1.6,1.6])slab(lid,m.blue,[x,-.02,-1.08],[.08,.07,2.3],.02);
- slab(lid,m.paintRed,[0,.115,-1.08],[.5,.025,.3],.01);
+ const carton=cardboard(box,lid,root,m);
  const salvage:T.Group[]=[];
  for(let i=0;i<5;i++){
   const g=new T.Group();g.name='salvage-'+i;
@@ -119,7 +100,7 @@ export function collectionBox(m:Materials){
   }
   batch(g);root.add(g);salvage.push(g);
  }
- batch(box);batch(lid);return {root,box,lid,salvage};
+ [box,...carton.flaps].forEach(g=>g.traverse(o=>{if(o instanceof T.Group)batch(o)}));return {root,box,lid,salvage,...carton};
 }
 export function embeddedSystem(m:Materials){
  const root=new T.Group(),controller=new T.Group(),driver=new T.Group(),power=new T.Group();root.name='embedded-system';root.add(controller,driver,power);

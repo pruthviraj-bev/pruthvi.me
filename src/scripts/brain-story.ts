@@ -12,7 +12,13 @@ const input:StoryInput={progress:0};
 let dispose:(()=>void)|undefined,loading=false,failed=false,visible=true,scheduled=0,anchorX=0,anchorY=0,height=0,range=0,p=0,smoothP=0,lastSampleT=0;
 function paint(node:HTMLElement,opacity:number,y=0){node.style.opacity=String(opacity);node.style.visibility=opacity>.001?'visible':'hidden';node.style.transform=`translateY(${y}px)`;}
 const chapterNodes=['radio','box','continuity','system','software','creation'].map(n=>document.querySelector<HTMLElement>('.'+n+'-copy')!);
-const expandedMobile=document.querySelector<HTMLElement>('.expanded-mobile')!,expandedStill=document.querySelector<HTMLImageElement>('.expanded-still')!,connection=document.querySelector<SVGElement>('.connection-path')!,connectionLine=connection.querySelector('path')!,signal=connection.querySelector('circle')!,result=document.querySelector<HTMLElement>('.mobile-result')!;
+const expandedMobile=document.querySelector<HTMLElement>('.expanded-mobile')!,expandedStill=document.querySelector<HTMLImageElement>('.expanded-current')!,result=document.querySelector<HTMLElement>('.mobile-result')!;
+const expandedPrevious=document.querySelector<HTMLImageElement>('.expanded-previous')!;
+const mobileStages:[number,string][]=[[.337,'radio'],[.39,'radio-open'],[.42,'box-opening'],[.455,'box-open'],[.468,'box-drop-1'],[.477,'box-drop-2'],[.485,'box-drop-3'],[.495,'box-filled'],[.505,'box-closing'],[.535,'box-closed'],[.575,'esp-base'],[.590,'esp-exploded'],[.61,'esp-wired'],[.665,'esp-assembled'],[.729,'application'],[.79,'layers'],[.94,'application-active']];
+const stillAsset=(name:string)=>(name.startsWith('esp-')?'/prototype/brain/esp/':'/prototype/brain/story/')+name+'.webp';
+const warmedStills=new Set<string>();
+function warmStill(name:string){if(warmedStills.has(name))return;warmedStills.add(name);const image=new Image();image.src=stillAsset(name);}
+expandedStill.addEventListener('load',request);expandedPrevious.addEventListener('load',request);
 function sample(){
  const target=range?clamp(-film.getBoundingClientRect().top/range):0;
  // Smooth wheel/trackpad scrolling: ease progress toward the scroll target.
@@ -38,14 +44,19 @@ function sample(){
  paint(motor,focus);motor.style.transform=`translateY(${30*(1-focus)}px) scale(${.9+focus*.1})`;
  prop.style.opacity=String(phase(p,.86,.91));prop.style.transform=`translateZ(0) translateX(${-42*(1-attach)}px) rotate(${phase(p,.973,1)*270}deg)`;
  const childhood=1-phase(whole,.337,.37);car.style.opacity=String(Number(car.style.opacity)*childhood);exploded.style.opacity=String(Number(exploded.style.opacity)*childhood);motor.style.opacity=String(Number(motor.style.opacity)*childhood);
- const ranges=[[.35,.37,.409,.426],[.423,.438,.482,.50],[.50,.52,.56,.58],[.57,.59,.646,.66],[.747,.765,.868,.89],[.89,.92,1.02,1.05]];
+ const ranges=[[.380,.388,.400,.415],[.430,.445,.482,.50],[.50,.52,.56,.58],[.57,.59,.646,.66],[.747,.765,.868,.89],[.89,.92,1.02,1.05]];
  chapterNodes.forEach((node,i)=>{const [a,b,c,d]=ranges[i];paint(node,phase(whole,a,b)*(1-phase(whole,c,d)),15*(1-phase(whole,a,b)))});
  paint(expandedMobile,phase(whole,.337,.37));
- const stillName=whole<.39?'radio':whole<.42?'radio-open':whole<.46?'box-open':whole<.50?'box-filled':whole<.58?'connection':whole<.575?'esp-base':whole<.61?'esp-exploded':whole<.665?'esp-wired':whole<.729?'esp-assembled':whole<.79?'application':whole<.94?'layers':'application-active';
- const stillSrc=(stillName.startsWith('esp-')?'/prototype/brain/esp/':'/prototype/brain/story/')+stillName+'.webp';if(expandedStill.getAttribute('src')!==stillSrc)expandedStill.src=stillSrc;
- expandedStill.style.transform=`translateY(${-8*phase(whole,.50,.58)}px) scale(${1+.05*phase(whole,.74,.87)})`;
- connection.style.opacity=String(phase(whole,.49,.51)*(1-phase(whole,.56,.58)));connectionLine.style.strokeDashoffset=String(500*(1-phase(whole,.49,.57)));
- const point=connectionLine.getPointAtLength(connectionLine.getTotalLength()*phase(whole,.615,.655));signal.setAttribute('cx',String(point.x));signal.setAttribute('cy',String(point.y));
+ let stage=0;for(let i=1;i<mobileStages.length;i++)if(whole>=mobileStages[i][0])stage=i;
+ const stillName=mobileStages[stage][1],previousName=mobileStages[Math.max(0,stage-1)][1];
+ const stillSrc=stillAsset(stillName);if(expandedStill.getAttribute('src')!==stillSrc)expandedStill.src=stillSrc;
+ const previousSrc=stillAsset(previousName);if(expandedPrevious.getAttribute('src')!==previousSrc)expandedPrevious.src=previousSrc;
+ if(whole>.30&&stage+1<mobileStages.length)warmStill(mobileStages[stage+1][1]);
+ const mix=stage?(expandedStill.complete&&expandedStill.naturalWidth?phase(whole,mobileStages[stage][0],mobileStages[stage][0]+Math.min(.012,((mobileStages[stage+1]?.[0]??1.1)-mobileStages[stage][0])*.6)):0):1;
+ const boardEntrance=stillName.startsWith('esp-')?phase(whole,.575,.610):1;
+ expandedStill.style.opacity=String(boardEntrance*mix);expandedPrevious.style.opacity=String((1-mix)*(previousName.startsWith('esp-')?phase(whole,.575,.610):1));
+ expandedStill.style.transform=`translateY(${(1-boardEntrance)*height*.35+18*(1-mix)-8*phase(whole,.50,.58)}px) scale(${1+.05*phase(whole,.74,.87)})`;
+ expandedPrevious.style.transform=`translateY(${-8*phase(whole,.50,.58)}px) scale(${1+.05*phase(whole,.74,.87)})`;
  result.textContent=whole<.58?'':whole<.615?'The ESP32-S3 settles into the breadboard.':whole<.65?'The display, buttons and jumper wires connect.':whole<.70?'Yes, the display says hello.':whole<.744?'From a small screen to software.':whole<.89?'Interface → interaction → state → data':whole<.945?'Ready to explore.':'An interaction changes the state. The idea moves to Now.';
  p=whole;paint(catCopy,phase(p,.658,.671)*(1-phase(p,.683,.692)));if(visible&&!document.hidden&&p>.10)input.refresh?.();drawDust();
  if(Math.abs(target-smoothP)>.0004&&visible&&!document.hidden)request();

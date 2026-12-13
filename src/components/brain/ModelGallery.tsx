@@ -1,3 +1,4 @@
+import {createSalvageDrop} from '../../lib/brain/collection-drop';
 import {Component,useEffect,useMemo,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Canvas,useThree} from '@react-three/fiber';
@@ -32,12 +33,10 @@ function Scene({link,ready}:{link:Link,ready:(stats:object)=>void}){
   {const m=createMaterials(),r=radio(m);
    add('radio',r.root,(v)=>{r.face.position.z=-.52*v;r.speaker.position.z=-.95*v;r.board.position.z=.18*v;r.knob.position.set(.98+.28*v,-.35,-.73-.82*v);r.antenna.rotation.z=-.08*v;},
     ()=>{r.root.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});r.textures.forEach(t=>{t.texture.dispose();t.material.dispose();});Object.values(m).forEach(x=>x.dispose());});}
-  {const m=createMaterials(),b=collectionBox(m);
+  {const m=createMaterials(),b=collectionBox(m),drops=createSalvageDrop(b.salvage);
    add('box',b.root,(v)=>{
-    b.lid.rotation.x=1.85*v;
-    b.salvage.forEach((part,i)=>{const t=1-v;
-     part.position.set(T.MathUtils.lerp(-2.1+i*.95,-.9+i*.43,t),T.MathUtils.lerp(2.6+(i%2)*.5,.42+(i%2)*.15,t),T.MathUtils.lerp(-1.4+(i%3)*.7,-.55+(i%3)*.5,t));
-     part.rotation.set(t*.3,i*.6+t*.5,t*.2);});
+    b.setOpening(Math.min(1,v/.6));
+    drops.sample(1-T.MathUtils.smoothstep(v,.6,1));
    },()=>{b.root.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});Object.values(m).forEach(x=>x.dispose());});}
   {const m=createMaterials(),e=embeddedSystem(m);const links=e.root.getObjectByName('links');
    add('embedded',e.root,(v)=>{

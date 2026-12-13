@@ -93,3 +93,65 @@ Phase 2 redesigned the ESP32-S3 project (`esp32-project.ts`, rebuilt from the ow
 ## Outstanding
 
 Verify Motion MCP access and the router's compatibility in a fresh session and review any project trust prompt. Verify Impeccable context loading in a future session and exercise rendered review workflows when a UI exists. Re-enable the browser host and perform a harmless screenshot and interaction test, then assess responsive, console, accessibility and performance capabilities. Recheck component-specific dependencies and licenses before reuse. A complete external URL and privacy audit is still needed. No commit or push has been made.
+
+## Motor reverse-scroll visibility fix
+
+The childhood motor visibility now samples absolute story progress, restoring it after reversing from the radio chapter. Previously the radio handoff set `visible=false` without resetting it on return, leaving the propeller floating alone. No model geometry or attachment contracts changed. The story browser check now compares the motor close-up before and after crossing the radio handoff.
+
+## Miniature surface polish
+
+Added original deterministic 128px grain and directional brushing tiles through `surface-detail.ts`, applied to the shared palette. Plastic and paint have restrained bump variation, rubber has a coarser grain, and brushed metals have directional microdetail. Colours, geometry, component names and optical/polished surfaces are preserved. The two generated RGBA textures are shared within each material collection and released when its materials are disposed; they add no network requests or geometry. Base texture storage is 128 KiB per material collection, approximately 171 KiB including mipmaps, before driver overhead. This is a calculated allocation, not GPU profiling.
+
+Production build, TypeScript, inspector and story browser suites passed with SwiftShader. Reversible transforms, idle rendering, remount, keyboard range, resize, Lite persistence, reduced motion, no-JavaScript content and mobile/WebGL failure fallbacks passed with no errors. Inspected actual motor/car renders and story motor close-up. Detail is deliberately subtle at narrative viewing distance; it is a surface treatment rather than authored wear or scratches. Mobile stills retain their previous authored finish and have not been regenerated for this microtexture pass. See `screenshots/brain/surface-motor.png` and `surface-car.png`. Real GPU performance remains unmeasured.
+
+## Reference toy motor
+
+At the owner's explicit request, `createMotor()` now follows the supplied small DC motor reference: a flat-sided silver can, vermilion nylon rear cap, brass solder tabs, stamped vent inserts and a slim output shaft. The group API, origin, shaft direction, tip at z≈−.80 and wiring anchors are retained. This factory supplies the car, story and inspector. The mobile motor layer was regenerated. Inspector and story browser checks passed, including reverse-scroll visibility, and the production build and TypeScript passed. Front/side captures were reviewed in `screenshots/brain/reference-motor*.png`. The reference is interpreted in the collectible style; it is not an engineering model. Existing car assembly stills have not been regenerated for the small internal motor replacement.
+
+### Motor reference correction
+
+The owner rejected the first rectangular interpretation. The replacement uses a circle with flattened top/bottom faces for the can cross-section, rounded sides, small front ventilation details, a rounded red brush endbell and circular rear bearing housing, and a cream insulating bridge with pierced brass tabs across the top. Removed the unrelated large side vent slots. Zinc-like rough metal is local to the motor and disposed with its shared parent material; the palette is preserved. Shaft axis, output tip, group origin and propeller mating transform remain unchanged. Regenerated the mobile motor render. This is a stylized visual interpretation of the supplied front/rear photographs, with simplified rear brush recesses and stamped details; no photorealism claim. Review captures: `screenshots/brain/reference-motor.png`, `reference-motor-side.png`, `reference-motor-rear.png`.
+
+## Cardboard collection box
+
+The owner supplied an open corrugated shipping-carton reference and requested a textured, detailed replacement. The collection box now uses kraft-paper fibre texture, thin walls with visible interior, corrugated exposed edges, fold scores, a front seam and four individually hinged flaps. The earlier storage-case trim, latches and handle were removed. Original generated texture, no downloaded assets or new dependencies. Actual renders were inspected in `assets/brain/renders/box-open.png` and `screenshots/brain/cardboard-gallery.png`; mobile box-open/box-filled WebPs were regenerated.
+
+`collectionBox()` retains root/box/lid/salvage and adds `flaps` and `setOpening(t)`. Story and model-gallery callers use `setOpening()` to reverse all four flaps together. The original rear-lid origin and salvage groups remain. Paper texture/material resources release with the shared palette. Gallery measurement: 33,240 triangles and 43 calls including salvage. Open→closed→open restored identical pixels. The box stays intentionally clean and miniature; crushed corners, printing and photographic wear are not included.
+
+Final cardboard verification: build and TypeScript passed. Story and ESP browser assertions passed, including deterministic reverse scrolling, resize, graphics failure, reduced motion, Lite, mobile zero-heavy-chunk loading and no JavaScript transcript. The offscreen test now presents the last skipped frame before sampling idle draws, allowing asynchronous shader completion; the initial strict sample caught a single final frame twice. No sustained offscreen rendering was observed after settling. Live box chapter measured 54,780 triangles / 55 calls including the motor; real GPU timing remains unmeasured. The box caption was raised slightly following screenshot review to clear the taller flaps.
+
+### Corrected carton hinge order
+
+The owner identified interpenetrating flaps during the previous simultaneous opening. Opening now clears the front/rear major flaps before lifting the two inner minor flaps in sequence; closing reverses that order. Major and minor flaps sit at separate heights with clearance for their actual thickness. Removed the artificial vertical line on the front wall. This is deterministic constrained hinge choreography, not a dynamic rigid-body simulation. `scripts/brain/box-check.mjs` tests the actual flap-panel oriented bounding boxes at 201 opening positions and checks reverse pose equality. It passed with no flap-to-flap collisions; six rendered stages were visually reviewed in `screenshots/brain-box/folding-review.jpg`. Mobile box stills were regenerated. Production build and TypeScript passed.
+
+### Attached folds and slower box pacing
+
+The owner correctly identified visible air gaps below the raised major-flap pivots and fast folding during ordinary scrolling. Added continuous kraft-paper fold-neck geometry joining those pivots to the wall rim. Opening now spans .410–.462 (previously .415–.440); closing spans .495–.540 (previously .480–.510). Salvage begins descending after the box is open and finishes before closure. Camera holds its collection-box framing until .535 and begins the hardware transition afterward, keeping the closed carton visible. The box remains resident until .575. Other chapter contracts are preserved.
+
+Normal wheel input (120px ticks, 200ms apart) was recorded forward/backward in `screenshots/brain-box/wheel-folding.webm`; actual intermediate screenshots were inspected, including the closed carton before the hardware transition. The reverse pass returned to .40502 from .405. Added lightweight box-opening, box-closing and box-closed stills and regenerated the existing box views. Collision sampling still passes at 201 positions. Build and TypeScript passed. The earlier isolated-pose review was insufficient to judge pacing and attachment in context; this review includes wheel-driven story captures.
+
+## Breadboard entrance continuity
+
+The project root previously became visible at .535 while its breadboard was already inside the camera frustum. The scene now offsets the breadboard farther below the camera and joins the model's existing assembly position continuously over .535–.550. Its geometry, assembly windows and final transforms are unchanged. The camera travels above/outside the LCD instead of passing close behind it, with a wider framing and left composition to clear the hardware caption.
+
+`entrance-check.mjs` confirms the base is outside the frustum at .535 and .540 at 1440×900, 1920×1080 and 1280×720, then intersects the view as it travels in. It checks absolute sampling/reversal and verifies mobile avoids the desktop graphics chunks. Actual desktop/mobile screenshots and a normal wheel forward/reverse recording are under `screenshots/brain-entrance/`. The mobile fallback now eases its ESP still upward from offscreen instead of switching it into place; an unreachable esp-base selection branch was also fixed. Build and TypeScript passed. Actual wheel captures were inspected, including the first edge entering and the subsequent framing.
+
+Hardware regression assertions passed on the production build: reverse pose/pixels, independent display power state, resize, intermediate refresh, reduced motion, keyboard skip, Lite, simulated hidden state and WebGL failure; no page errors. Mobile, tablet and reduced-motion sessions loaded no desktop graphics chunks. The normal wheel entrance recording returns to .52502 from .525 after its reverse pass. GPU testing remains SwiftShader-only.
+
+## Motor close-up handoff continuity
+
+The next scene's initial camera target had drifted from the childhood close-up endpoint, creating a visible framing jump at .34. Expansion camera/target keys now inherit the actual final childhood keys. Geometry, attachment transforms, spin endpoint and model swaps are preserved. Diagnostic sampling now updates world matrices before reading them, avoiding stale pre-render values.
+
+`handoff-check.mjs` samples .3399/.34/.3401 and checks camera, projection, motor and propeller matrices, then verifies exact restoration after crossing back from the radio and records ordinary wheel input in both directions. Measured boundary differences over that small progress interval were below .0005 for all four matrices. Before/after boundary screenshots were inspected and showed continuous framing. Captures and recording live in `screenshots/brain-handoff/`. Build and TypeScript passed; no model or inspector redesign was made.
+
+## Composition and transition sweep
+
+The radio overlap report prompted a review across the complete current prototype. Corrected radio framing and caption timing, introduced entrance/exit paths for the carton and neighboring actors, cleared the collection caption, removed the old abrupt display/software camera switch, and added deterministic mobile image crossfades. The obsolete mobile connection SVG was removed. Model geometry and the inspector remain unchanged. See [composition review](STORY_COMPOSITION_REVIEW.md) for captures, tests and limitations.
+
+## Collection drop choreography
+
+The owner identified parts intersecting the carton walls and each other. Replaced the diagonal position interpolation with deterministic gravity-derived drops: downward acceleration, limited restitution bounces, mild settling rotation, and measured resting heights. Five salvaged groups have separate footprints inside the opening; the wire coil starts above the PCB and lands on it after the PCB settles. The carried motor approaches above flap height, turns so its propeller fits the opening, and drops into its own slot. Parts settle before the flaps close. Camera rises slightly during collection so the settled contents can be seen.
+
+`collection-drop.ts` owns the reusable sampler and derives contact heights from actual model bounds. It runs only when story progress changes; there is no continuous physics loop or new dependency. This is authored analytic gravity motion with collision-clear paths, not a general rigid-body solver. The model gallery opens the flaps before raising the contents and uses the same drop sampler when reversing. Geometry and component names are preserved.
+
+`drop-check.mjs` sampled 601 poses and verified floor/wall clearance, clearance from actual flap panels, component separation, and exact reverse restoration. Tests use conservative bounds and a small contact tolerance; they are not mesh-level collision simulation. Story/hardware regression assertions and gallery reconstruction passed. Normal wheel forward/reverse captures were reviewed in `screenshots/brain-drop/`, including the contents resting behind the walls, and the recording is `wheel-drop.webm`. Mobile uses refreshed prepared drop poses and shorter crossfades between closely spaced poses; it retains zero automatic desktop-renderer loading. Final build and TypeScript passed. Real-device GPU timing remains unmeasured.
