@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+export function getStaticPaths(){ const pages = [
+  {slug:'workshop', title:'Workshop', text:'A place for projects, the decisions behind them, and the things learned along the way.'},
+  {slug:'lab', title:'Lab', text:'A place for experiments and ideas in progress.'},
+  {slug:'notebook', title:'Notebook', text:'A place for writing, questions, and technical rabbit holes.'},
+  {slug:'museum', title:'Internet Museum', text:'A place for interesting corners of the internet and their histories.'},
+  {slug:'personal', title:'Personal', text:'A place for the person behind the work, interests, and the journey still unfolding.'},
+]; return pages.map(page => ({params:{destination:page.slug},props:page})); }
+const {title,text}=Astro.props;
+---
+<Base title={`${title} — pruthvi.me`}><main id="main" class="route-page"><p class="eyebrow">A WORLD IN THE MAKING</p><h1>{title}<span>.</span></h1><p>{text}</p><p class="route-note">This space is being built. There is more to come.</p><a class="text-link" href="/">← Return home</a></main></Base>

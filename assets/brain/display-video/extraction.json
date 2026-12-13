@@ -1,0 +1,19 @@
+{
+  "source": "gallary/esp32-displaymodule-video.mp4",
+  "fps": 24,
+  "size": [
+    256,
+    256
+  ],
+  "frames_extracted": 456,
+  "loop_frames": 45,
+  "selected_frames": [
+    202,
+    247
+  ],
+  "duration_seconds": 1.875,
+  "matching_score": 76.48040935672515,
+  "crop_size": 480,
+  "method": "Blue-shirt centroid tracking (quarter-res, median smoothed), square crop, circular mask on black, best-match loop segment, three-frame seam blend. Audio removed. Previous cat extraction kept separately in assets/brain/cat/.",
+  "rights": "Source clip rights unresolved (VLIPSY watermark excluded by circular mask). Do not publish publicly until reuse permission is established."
+}

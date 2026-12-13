@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/home.css';
+
+const destinations = [
+  ['Workshop', 'Things I’ve built and the choices behind them.', 'workshop'],
+  ['Lab', 'Experiments you can try.', 'lab'],
+  ['Notebook', 'Ideas, articles and technical rabbit holes.', 'notebook'],
+  ['Museum', 'Corners of the internet worth keeping.', 'museum'],
+  ['Personal', 'The person behind it all.', 'personal'],
+];
+---
+<Base>
+  <main id="main">
+    <div class="journey">
+    <section class="arrival" aria-labelledby="title">
+      <picture>
+        <source media="(max-width: 600px) and (orientation: portrait)" srcset="/images/horizon-phone.webp"/>
+        <source media="(max-aspect-ratio: 11/10)" srcset="/images/horizon-tablet.webp"/>
+        <img src="/images/horizon-wide.webp" width="1672" height="941" fetchpriority="high" alt="Sunrise over mountain ranges beneath an enormous crescent planet."/>
+      </picture>
+      <div class="space" aria-hidden="true"></div>
+      <canvas aria-hidden="true"></canvas>
+      <button class="motion" hidden aria-label="Pause motion">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M6 3v12m6-12v12"/><path d="M5 3l9 6-9 6z"/>
+        </svg>
+      </button>
+      <div class="title">
+        <h1 id="title">A world in <em>the making.</em></h1>
+        <p>Built from curiosity. Still becoming.</p>
+      </div>
+      <a class="explore" href="#discover">Explore my world
+        <svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1v31m-7-7 7 7 7-7"/></svg>
+      </a>
+    </section>
+    <section class="horizon">
+      <h2>Curiosity takes us <em>further.</em></h2>
+      <p>Sometimes a question turns into a project. Sometimes it sends me down a rabbit hole. This is where I keep both.</p>
+    </section>
+    </div>
+    <section id="discover" tabindex="-1">
+      <h2>Discover my world</h2>
+      {destinations.map(([name, description, path]) =>
+        <a class="place" href={'/'+path+'/'}>
+          <h3>{name}</h3><span>{description}</span>
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 24 23 5H8m15 0v15"/></svg>
+        </a>
+      )}
+    </section>
+    <section class="selected">
+      <h2>Selected discoveries</h2>
+      <p>I’ll share a few favorites here as I publish projects, experiments and notes.</p>
+    </section>
+    <section class="human">
+      <h2>Still building.<br/><em>Still becoming.</em></h2>
+      <a class="text-link" href="/personal/">About me</a>
+    </section>
+  </main>
+  <script src="../scripts/experience.ts"></script>
+</Base>

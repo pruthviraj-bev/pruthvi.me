@@ -1,0 +1,84 @@
+.arrival{height:100svh;min-height:31rem;position:relative;overflow:hidden;isolation:isolate;text-align:center}
+.arrival picture,.arrival img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% 55%;z-index:-1}
+.title{position:absolute;top:31%;left:45%;width:85%;transform:translate(-50%,-50%);text-shadow:0 2px 5px #000a,0 4px 24px #0009}
+.title h1{font-size:min(7.4vw,13svh);line-height:1}
+.title p{font-size:clamp(1rem,1.3vw,1.5rem);letter-spacing:.045em;margin:1.4rem 0 0}
+.explore{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:.9rem;text-transform:uppercase;font-size:.74rem;font-weight:600;letter-spacing:.2em;white-space:nowrap;text-shadow:0 2px 6px #000}
+.explore svg{color:var(--solar)}
+.arrival:after{content:"";position:absolute;inset:80% 0 0;background:linear-gradient(transparent,var(--night));z-index:-1}
+.horizon,.human{text-align:center;padding:clamp(6rem,16vh,14rem) var(--gutter)}
+.horizon p,.selected p{max-width:46ch;color:var(--muted);margin:1.6rem auto 0;font-size:clamp(1rem,1.35vw,1.3rem)}
+#discover,.selected{width:min(86%,74rem);margin:auto}
+#discover h2,.selected h2{font-size:clamp(2rem,3vw,3rem);color:var(--solar);margin-bottom:2rem}
+.place{display:grid;grid-template-columns:40% 1fr auto;align-items:center;padding:2rem 0;border-top:1px solid var(--line)}
+.place h3{font-size:clamp(3rem,5vw,5rem)}
+.place span{color:var(--muted)}
+.selected{border-block:1px solid var(--line);padding:4rem 0;display:grid;grid-template-columns:40% 1fr}
+.selected>*:is(h2,p){margin:0}
+.human .text-link{margin-top:2rem}
+@media(max-aspect-ratio:11/10){
+  .title{left:50%;top:27%;width:94%}
+  .title h1{font-size:clamp(4rem,15vw,7rem);line-height:.97}
+  .title em{display:block}
+  .title p{font-size:clamp(.94rem,3.9vw,1.25rem);letter-spacing:.01em}
+  .arrival img{object-position:55% center}
+  .arrival picture:after{content:"";position:absolute;inset:0 0 50%;background:linear-gradient(transparent,#03060996 72%,transparent)}
+}
+@media(max-width:760px){
+  .place{grid-template-columns:1fr auto;padding:1.5rem 0}
+  .place span{grid-row:2;grid-column:1/-1;margin-top:.5rem}
+  .selected{display:block}
+  .selected p{margin-top:1rem}
+}
+@media(min-aspect-ratio:21/10){.title{top:30%}.arrival img{object-position:center 65%}}
+.arrival canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.motion{position:absolute;right:var(--gutter);bottom:4%;width:44px;height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.motion svg{vertical-align:middle}
+.motion[aria-label="Pause motion"] path:last-child,.motion[aria-label="Resume motion"] path:first-child{display:none}
+.motion:hover{color:var(--solar)}
+@media(max-height:650px) and (max-aspect-ratio:11/10){
+  .title{top:36%}
+  .title h1{font-size:min(12vw,11svh)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .moving .arrival picture{transform:translateY(calc(var(--travel,0)*12%)) scale(calc(1 + var(--travel,0)*.05));transform-origin:76% 60%}
+  .moving .title{opacity:clamp(0,1 - var(--travel,0)*3,1)}
+  .moving .title h1{animation:arrive .72s ease-out}
+  .moving .place svg{transition:transform .35s ease-out}
+  .moving .place:is(:focus-visible,:hover) svg{transform:translate(3px,-3px)}
+  @media(max-width:800px){
+    .moving .arrival picture{transform:translateY(calc(var(--travel,0)*4%)) scale(calc(1 + var(--travel,0)*.02))}
+  }
+  @supports (animation-timeline:view()){
+    .moving :is(.horizon,.place,.human):not(:focus-within){
+      animation:arrive linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 55%;
+    }
+  }
+}
+@keyframes arrive{from{opacity:.3;translate:0 16px}to{opacity:1;translate:0 0}}
+
+/* The image stays underneath until the first rendered frame. */
+.space{position:absolute;inset:0;z-index:-1;pointer-events:none;visibility:hidden}
+.space.ready{visibility:visible}
+.journey.flight{position:relative;height:195svh;min-height:62rem}
+.flight .arrival{position:sticky;top:0}
+.flight .title{
+  opacity:clamp(0,1 - var(--dolly,0)*3.8,1);
+  translate:0 calc(-12svh * var(--dolly,0));
+}
+.flight .horizon{
+  position:absolute;top:max(21svh,6rem);left:10%;width:64%;padding:0;
+  animation:none!important;
+  opacity:clamp(0,(var(--scene,0) - .44)*3.2,1);
+  translate:0 calc(var(--distance,0px) + 36px * (1 - var(--scene,0)));
+  pointer-events:none;
+  text-shadow:0 2px 6px #000,0 4px 25px #000;
+}
+.flight .horizon h2{font-size:min(5.8vw,10svh)}
+.flight .horizon p{color:var(--ink);font-size:clamp(1rem,1.25vw,1.3rem)}
+.flight .arrival:after{inset:65% 0 0}
+.flight+#discover{padding-top:clamp(3rem,7svh,6rem)}
+.flight .explore{background:radial-gradient(ellipse,#06090caa,transparent 75%);padding:1rem 2rem;bottom:2%}
+

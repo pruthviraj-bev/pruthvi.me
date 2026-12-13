@@ -1,0 +1,72 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Shared project context. AGENTS.md is discovered automatically by both
+  // Codex and OpenCode; the files below are loaded alongside it.
+  "instructions": [
+    "PRODUCT.md",
+    "docs/PROJECT_FOUNDATION.md",
+    "docs/DESIGN_GUIDELINES.md",
+    "docs/TECHNOLOGY_EVALUATION.md",
+    "docs/PROJECT_STATUS.md",
+    "docs/COLLABORATION.md"
+  ],
+  // Prevents recursive delegation: subagents cannot spawn further subagents.
+  "experimental": {
+    "subagent_depth": 1
+  },
+  // Project-wide guardrails. Later agent rules append after these.
+  "permissions": [
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" }
+  ],
+  "agents": {
+    // Read-only reviewer. Used by Codex via `opencode run --agent reviewer`
+    // (see scripts/collab/review.sh). Non-interactive runs use --auto, which
+    // auto-approves anything not explicitly denied, so every mutation path
+    // below is a hard deny, not an ask.
+    "reviewer": {
+      "description": "Read-only independent reviewer: code, UI/UX, Three.js, animation, performance, accessibility and research. Cannot edit files, spawn subagents, or run mutating shell commands.",
+      "mode": "all",
+      "steps": 50,
+      "system": "You are an independent read-only reviewer for the pruthvi.me portfolio. Never edit, write or patch files. Never run shell commands outside your allowlist, and never invoke opencode or codex recursively. Base every claim on evidence you actually inspected (file and line, screenshot, or command output) and say plainly what you could not verify. Report findings grouped by area with severity and an actionable fix. Disagree with project documentation when the evidence warrants it.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "ls *", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" }
+      ]
+    },
+    // Delegated implementation. Only ever run inside an assigned Git
+    // worktree (see scripts/collab/implement.sh, which enforces this).
+    // Commits and pushes stay denied pending explicit owner approval.
+    "implementer": {
+      "description": "Delegated implementation agent for a single scoped task inside an assigned worktree. Never commits, pushes, merges, or delegates further.",
+      "mode": "all",
+      "steps": 80,
+      "system": "You implement one explicitly delegated task inside the assigned worktree only. Edit only the files named in the task. Never commit, push, merge, create worktrees, or launch other agents. When done, report: files changed, acceptance criteria checked, commands run, and anything unverified. If the task needs files outside its listed scope, stop and report instead of editing them.",
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "opencode *", "effect": "deny" },
+        { "action": "shell", "resource": "codex *", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *", "effect": "deny" },
+        { "action": "shell", "resource": "git merge *", "effect": "deny" }
+      ]
+    }
+  }
+}

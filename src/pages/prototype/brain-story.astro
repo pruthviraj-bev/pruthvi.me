@@ -1,0 +1,44 @@
+---
+import '../../styles/brain-story.css';
+---
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><meta name="theme-color" content="#F3EFE7"/><title>A ride through my brain — pruthvi.me</title><link rel="icon" href="data:,"/><link rel="preload" as="font" type="font/ttf" href="/fonts/manrope-700.ttf" crossorigin/></head>
+<body>
+ <header class="story-nav"><a href="/" class="wordmark">pruthvi.me</a><a href="#story-text" class="skip-story">Skip story <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10M4 14 14 4"/></svg></a></header>
+ <main>
+  <div class="film" id="film">
+   <div class="viewport">
+    <section class="invitation" aria-labelledby="invitation-title">
+     <div class="opening-copy"><h1 id="invitation-title">Want to take <br/>a ride through<br/>my <span>brain?</span></h1><p>It started with a little curiosity.</p><span class="scroll-hint">Scroll to come along <svg width="18" height="28" viewBox="0 0 18 28" aria-hidden="true"><path d="M9 1v23m-6-6 6 6 6-6"/></svg></span></div>
+     <figure class="childhood"><img src="/prototype/brain/story/childhood.webp" width="540" height="536" alt="Pruthviraj as a child, smiling in a school portrait." fetchpriority="high"/><figcaption>a few questions in the making.</figcaption></figure>
+    </section>
+    <svg class="aperture" aria-hidden="true"><defs><clipPath id="mind-mask" clipPathUnits="userSpaceOnUse"><path id="head-aperture" d="M -60 30 C -65 -5 -47 -41 -17 -48 C 13 -59 47 -41 57 -13 C 67 10 60 43 34 52 C 4 63 -43 58 -60 30Z"/></clipPath></defs></svg>
+    <div class="mind" aria-hidden="true">
+     <div id="story-canvas"></div>
+     <div class="mobile-models"><img class="memory-car" src="/prototype/brain/renders/assembled-small.webp" width="640" height="491" alt=""/><img class="memory-exploded" src="/prototype/brain/renders/exploded-small.webp" width="640" height="491" alt=""/><div class="memory-motor"><img src="/prototype/brain/story/motor-body.webp" width="730" height="560" alt=""/><img class="memory-prop" src="/prototype/brain/story/propeller.webp" width="730" height="560" alt=""/></div></div>
+     <div class="expanded-mobile"><img class="expanded-still" src="/prototype/brain/story/radio.webp" width="960" height="700" alt=""/><svg class="connection-path" viewBox="0 0 400 200"><path d="M30 160 C100 40 260 190 370 70"/><circle r="3" class="signal-dot"/></svg><span class="mobile-result"></span></div>
+     <canvas class="mobile-dust"></canvas>
+     <div class="scene-copy discovery"><p>I opened things<br/>just to see what<br/>was <span>inside.</span></p></div>
+     <div class="scene-copy taking-apart"><p>Sometimes,<br/>I wanted the motor<br/>more than <span>the toy.</span></p></div>
+     <div class="scene-copy radio-copy"><p>Radios, too.<br/>Anything with<br/><span>parts inside.</span></p></div>
+     <div class="scene-copy box-copy"><p>I collected those parts<br/>like <span>treasure.</span></p></div>
+     <div class="scene-copy continuity-copy"><p>The curiosity never left.<br/>I just got <span>better tools.</span></p></div>
+     <div class="scene-copy system-copy"><p>An ESP32-S3.<br/>A breadboard.<br/><span>A few more possibilities.</span></p><small>A miniature of my breadboard project.</small></div>
+     <div class="scene-copy cat-copy"><p>And sometimes,<br/><span>questionable ideas.</span></p></div>
+     <div class="scene-copy software-copy"><p>Interfaces.<br/>Systems.<br/><span>Experiments.</span></p></div>
+     <div class="scene-copy creation-copy"><p>I still love figuring out<br/>how things work.<br/>Now I also love<br/><span>creating things of my own.</span></p></div>
+     <span class="last-note">A motor. A propeller.<br/>A new possibility.</span>
+    </div>
+    <button class="lite-toggle" type="button" hidden aria-pressed="false">Lighter experience</button>
+   </div>
+  </div>
+  <section id="story-text" class="story-text" tabindex="-1">
+   <h2>A little curiosity<br/>goes a long way.</h2>
+   <div class="readable-story"><p>As a child, I opened radios and RC cars to find out what was inside. Sometimes, I was more interested in the motor than the toy.</p><p>I would take the motor out and attach a propeller. I collected the parts I found interesting.</p><p>That curiosity has grown into interests in software, embedded systems, DIY technology, interfaces and product design.</p><p>The ESP32-S3 breadboard assembly recreates my own project, including its circular display and two buttons. The display has a little greeting of its own. The separate layered application is an illustrative explanation of my software interests.</p><figure class="project-reference"><img src="/prototype/brain/esp/esp-cat.webp" width="800" height="700" loading="lazy" alt="Miniature recreation of my ESP32-S3 project with a white breadboard, dual USB connectors, two buttons and a circular display showing the words HI, LOL with a laughing emoji."/><figcaption>A miniature recreation of my ESP32-S3 breadboard project.</figcaption></figure><div class="story-images"><img src="/prototype/brain/renders/exploded-small.webp" width="640" height="491" loading="lazy" alt="An exploded miniature RC car showing the shell, battery, receiver, wheels and motor."/><img src="/prototype/brain/renders/motor-propeller-small.webp" width="640" height="491" loading="lazy" alt="A miniature DC motor with an attached vermilion propeller."/></div><div class="story-images"><img src="/prototype/brain/story/radio-open.webp" width="800" height="583" loading="lazy" alt="A miniature radio with its casing, speaker, knob and circuit board separated."/><img src="/prototype/brain/story/layers.webp" width="800" height="583" loading="lazy" alt="An illustrative application separated into interface, interaction, state and data layers."/></div><p class="software-description">In the application example, starting “Try a variation” moves the idea from Later to Now. The interaction updates state, a data record changes, and the interface shows In progress.</p><a href="/workshop/">Explore my work <span aria-hidden="true">↗</span></a><a href="/prototype/brain/">Inspect the models <span aria-hidden="true">↗</span></a></div>
+  </section>
+ </main>
+ <footer><a href="/">pruthvi.me</a><a href="#film">Back to the beginning ↑</a></footer>
+ <script src="../../scripts/brain-story.ts"></script>
+</body>
+</html>

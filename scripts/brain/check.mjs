@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createHash} from 'node:crypto';
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const errors=[];const page=await browser.newPage({viewport:{width:1440,height:1000}});
+page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+await page.addInitScript(()=>{window.draws=0;const fn=WebGL2RenderingContext.prototype.drawElements;WebGL2RenderingContext.prototype.drawElements=function(...args){window.draws++;return fn.apply(this,args)}});
+const url=(process.env.PROTOTYPE_URL||'http://127.0.0.1:8765/prototype/brain/');
+await page.goto(url);await page.waitForSelector('#model-canvas[data-ready=true]');await page.waitForTimeout(300);
+const hash=async()=>createHash('sha256').update(await page.locator('#model-canvas canvas').screenshot()).digest('hex');
+const initial=await hash();
+for(const n of ['100','33','84','0'])await page.locator('#explosion').fill(n);
+await page.waitForTimeout(300);assert.equal(initial,await hash(),'Explosion must reconstruct the same frame');console.log('reversible',true);
+let d=await page.evaluate(()=>window.draws);await page.waitForTimeout(400);console.log('idle drawing',d,await page.evaluate(()=>window.draws));
+await page.locator('#explosion').focus();await page.keyboard.press('ArrowRight');console.log('keyboard range',await page.locator('#explosion').inputValue());
+await page.setViewportSize({width:1280,height:720});await page.waitForTimeout(200);console.log('resize',await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
+await page.locator('#quality').click();console.log('paused',await page.locator('.stage').getAttribute('class'));
+await page.locator('#quality').click();await page.waitForSelector('.stage.live');console.log('remount',true);
+for(const [name,w,h,reduce,fail] of [['mobile',390,844,false,false],['small',360,800,false,false],['tablet',768,1024,false,false],['reduced',1440,900,true,false],['no-gl',1440,900,false,true]]){
+ const p=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'});p.on('pageerror',e=>errors.push(name+' '+e.message));
+ if(fail)await p.addInitScript(()=>{const fn=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(n,...a){return n==='webgl2'?null:fn.call(this,n,...a)}});
+ await p.goto(url);await p.waitForTimeout(300);
+ const assets=await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>/ModelViewer|react-three-fiber|client\./.test(r.name)).map(r=>r.name));
+ assert.equal(assets.length,0,name+' should not load 3D automatically');console.log(name,{heavy:assets.length,overflow:await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)});
+ await p.screenshot({path:'screenshots/brain/'+name+'.png',fullPage:true});
+ await p.locator('#explosion').fill('100');console.log(name,'image',await p.locator('#model-still').getAttribute('src'));
+ if(name==='mobile')await p.screenshot({path:'screenshots/brain/mobile-exploded.png',fullPage:true});
+ await p.close();
+}
+assert.deepEqual(errors,[]);console.log('errors',errors);await browser.close();

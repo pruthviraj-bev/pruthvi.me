@@ -1,0 +1,11 @@
+import {chromium} from 'playwright';import {writeFileSync} from 'node:fs';
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});const page=await browser.newPage({reducedMotion:'reduce'});await page.goto(process.env.DEV_ORIGIN||'http://127.0.0.1:4322/prototype/brain-story/');
+const result=await page.evaluate(async()=>{
+ const T=await import('/node_modules/three/build/three.module.js');const {RoomEnvironment}=await import('/node_modules/three/examples/jsm/environments/RoomEnvironment.js');const {createMaterials}=await import('/src/lib/models/palette.ts');const {createESP32Project}=await import('/src/lib/models/esp32-project.ts');
+ const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(800,700);gl.setClearColor('#191A1C');gl.toneMapping=T.ACESFilmicToneMapping;const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,800/700,.1,60),m=createMaterials(),poster=await new T.TextureLoader().loadAsync('/prototype/brain/esp/cat-poster.webp');poster.colorSpace=T.SRGBColorSpace;const project=createESP32Project(m,poster);scene.add(project.root);
+ const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(gl),env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.40;scene.add(new T.AmbientLight('#fff',.16));for(const [pos,col,int]of [[[-3,7,5],'#fff0d9',2.2],[[4,4,-5],'#b6cddd',1.8]]){const l=new T.DirectionalLight(col,int);l.position.set(...pos);scene.add(l)}
+ camera.position.set(-6.4,6.8,9.2);camera.lookAt(0,1,0);const images=[];let quad;
+ for(const [name,t]of [['esp-base',.06],['esp-exploded',.54],['esp-wired',.83],['esp-assembled',1],['esp-cat',1]]){project.assemble(t);if(name==='esp-assembled'){project.screenMaterial.color.setScalar(0);project.screenMaterial.emissiveIntensity=0}gl.render(scene,camera);images.push([name,gl.domElement.toDataURL()]);if(name==='esp-cat')quad=project.screenQuad(camera).map(v=>[(v[0]+1)*400,(1-v[1])*350]);}
+ return {images,quad};
+});
+for(const [name,data]of result.images)writeFileSync('assets/brain/renders/'+name+'.png',Buffer.from(data.split(',')[1],'base64'));writeFileSync('public/prototype/brain/esp/screen-layout.json',JSON.stringify({width:800,height:700,quad:result.quad},null,2));await browser.close();

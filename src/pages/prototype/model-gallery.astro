@@ -1,0 +1,125 @@
+---
+import '../../styles/brain-review.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <meta name="robots" content="noindex,nofollow"/><meta name="theme-color" content="#191A1C"/>
+ <title>Model gallery — pruthvi.me prototypes</title><link rel="icon" href="data:,"/>
+ <style>
+  .controls{grid-template-columns:1.1fr 1.3fr 1fr 1fr}
+  .gallery-extra{display:grid;gap:.9rem}
+  .gallery-extra label{display:flex;align-items:center;gap:.5rem;min-height:44px;color:#d5cbbc}
+  .gallery-extra input[type=checkbox]{width:20px;height:20px}
+  #stats{font-variant-numeric:tabular-nums}
+  @media(min-width:901px){.stage{bottom:245px}}
+  @media(max-width:1050px){.controls{grid-template-columns:.9fr 1.1fr .9fr .9fr}}
+ </style>
+</head>
+<body>
+ <a class="skip" href="#review-controls">Skip to model controls</a>
+ <header><a href="/" class="identity">pruthvi.me</a><span>Model gallery <span aria-hidden="true">/</span> dev only</span><a href="/prototype/brain/">Model study 01 <span aria-hidden="true">↗</span></a></header>
+ <main>
+  <section class="review" aria-labelledby="gallery-title">
+   <div class="intro"><h1 id="gallery-title">The collection,<br/><em>up close.</em></h1><p>Every miniature, independently inspectable.</p></div>
+   <div class="stage" role="img" aria-label="Interactive 3D model gallery. Use the controls below to choose a model, angle and exploded view.">
+    <div id="model-canvas" aria-hidden="true"></div>
+   </div>
+   <p class="view-note" id="stats">Loading the gallery…</p>
+   <div class="controls" id="review-controls">
+    <div class="object-tabs" role="group" aria-label="Model to inspect">
+     <button type="button" data-model="car" aria-pressed="true">RC car</button>
+     <button type="button" data-model="motor" aria-pressed="false">Motor &amp; propeller</button>
+     <button type="button" data-model="esp32" aria-pressed="false">ESP32-S3 project</button>
+     <button type="button" data-model="radio" aria-pressed="false">Vintage radio</button>
+     <button type="button" data-model="box" aria-pressed="false">Collection box</button>
+     <button type="button" data-model="embedded" aria-pressed="false">Embedded system</button>
+     <button type="button" data-model="software" aria-pressed="false">Software layers</button>
+    </div>
+    <div class="sliders">
+     <label for="explosion"><span id="explosion-label">Take it apart</span> <output id="explosion-value" for="explosion">0%</output></label>
+     <input id="explosion" type="range" min="0" max="100" step="1" value="0"/>
+     <div class="prop-control" hidden><label for="propeller">Attach the propeller <output id="propeller-value" for="propeller">0%</output></label><input id="propeller" type="range" min="0" max="100" step="1" value="0"/></div>
+    </div>
+    <fieldset><legend>Viewing angle</legend><div class="angle-buttons">
+     <button type="button" data-angle="hero" aria-pressed="true">¾ view</button><button type="button" data-angle="side" aria-pressed="false">Side</button><button type="button" data-angle="front" aria-pressed="false">Front</button><button type="button" data-angle="top" aria-pressed="false">Above</button>
+    </div></fieldset>
+    <div class="gallery-extra">
+     <fieldset><legend>Lighting</legend><div class="angle-buttons">
+      <button type="button" data-lighting="studio" aria-pressed="true">Studio</button><button type="button" data-lighting="cinematic" aria-pressed="false">Cinematic</button>
+     </div></fieldset>
+     <label><input id="wireframe" type="checkbox"/> Wireframe</label>
+     <button id="quality" type="button">Unload interactive 3D</button>
+    </div>
+   </div>
+  </section>
+  <section class="notes"><h2>Inspection,<br/>not exhibition.</h2><div>
+   <p>This gallery is a development tool for reviewing the miniature collection before it is choreographed. It is not linked from the public site and is excluded from indexing.</p>
+   <p>Drag to turn the model. The statistics line reports geometry counts for the selected model and the last rendered frame.</p>
+   <a href="/prototype/brain/">Back to the model study <span aria-hidden="true">↗</span></a>
+  </div></section>
+ </main>
+ <script>
+ import type {GalleryState} from '../../components/brain/ModelGallery';
+ const host=document.querySelector<HTMLElement>('#model-canvas')!;
+ const stage=document.querySelector<HTMLElement>('.stage')!;
+ const stats=document.querySelector<HTMLElement>('#stats')!;
+ const quality=document.querySelector<HTMLButtonElement>('#quality')!;
+ const slider=document.querySelector<HTMLInputElement>('#explosion')!;
+ const propSlider=document.querySelector<HTMLInputElement>('#propeller')!;
+ const explosionLabel=document.querySelector<HTMLElement>('#explosion-label')!;
+ const state:GalleryState={model:'car',angle:'hero',explosion:0,attach:0,lighting:'studio',wireframe:false};
+ const sliderLabels:Record<string,string>={car:'Take it apart',motor:'Take it apart',esp32:'Assemble',radio:'Take it apart',box:'Open the box',embedded:'Separate modules',software:'Separate layers'};
+ let viewer:ReturnType<(typeof import('../../components/brain/ModelGallery'))['mount']>|undefined;
+ let loading=false,visible=true,failed=false;
+ function update(){
+  document.querySelector('#explosion-value')!.textContent=Math.round(state.explosion*100)+'%';
+  document.querySelector('#propeller-value')!.textContent=Math.round(state.attach*100)+'%';
+  explosionLabel.textContent=sliderLabels[state.model]||'Take it apart';
+  slider.disabled=state.model==='motor';
+  document.querySelector<HTMLElement>('.prop-control')!.hidden=!(state.model==='car'||state.model==='motor');
+  if(visible&&!document.hidden)viewer?.update({...state});
+ }
+ async function load(){
+  if(loading||viewer||failed)return;loading=true;quality.disabled=true;quality.textContent='Opening the gallery…';
+  try{
+   const probe=document.createElement('canvas').getContext('webgl2');if(!probe)throw new Error('WebGL unavailable');probe.getExtension('WEBGL_lose_context')?.loseContext();
+   if(import.meta.env.DEV)await import('@vitejs/plugin-react/preamble');
+   const {mount}=await import('../../components/brain/ModelGallery');viewer=mount(host,{...state});
+  }catch{failed=true;quality.disabled=false;quality.textContent='Retry interactive 3D';stats.textContent='Interactive graphics could not start on this device.';}
+  finally{loading=false}
+ }
+ host.addEventListener('galleryfailed',()=>{queueMicrotask(()=>{viewer?.dispose();viewer=undefined;failed=true;stage.classList.remove('live');quality.disabled=false;quality.textContent='Retry interactive 3D';stats.textContent='Interactive graphics could not start.';})});
+ host.addEventListener('gallerystats',(e)=>{
+  stage.classList.add('live');quality.disabled=false;
+  const d=(e as CustomEvent).detail;
+  const names:Record<string,string>={car:'RC car',motor:'Motor & propeller',esp32:'ESP32-S3 project',radio:'Vintage radio',box:'Collection box',embedded:'Embedded system',software:'Software layers'};
+  stats.textContent=`${d.modelTriangles?.toLocaleString()} triangles · ${d.modelMeshes} meshes · live frame ${d.triangles?.toLocaleString()} tris / ${d.calls} calls`;
+  stage.setAttribute('aria-label',`${names[state.model]||'Model'} in the gallery, ${state.angle} view.`);
+ });
+ host.addEventListener('webglcontextlost',(e)=>{e.preventDefault();stage.classList.remove('live');stats.textContent='Graphics paused.';},true);
+ host.addEventListener('webglcontextrestored',()=>{viewer?.update({...state});stage.classList.add('live');},true);
+ slider.addEventListener('input',()=>{state.explosion=+slider.value/100;update();});
+ propSlider.addEventListener('input',()=>{state.attach=+propSlider.value/100;update();});
+ document.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(b=>b.addEventListener('click',()=>{
+  state.model=b.dataset.model!;
+  state.angle='hero';
+  document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.angle==='hero')));
+  const start=state.model==='esp32'?1:0;
+  state.explosion=start;slider.value=String(start*100);
+  if(state.model==='motor'){state.attach=1;propSlider.value='100';}
+  document.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  update();
+ }));
+ document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(b=>b.addEventListener('click',()=>{state.angle=b.dataset.angle!;document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
+ document.querySelectorAll<HTMLButtonElement>('[data-lighting]').forEach(b=>b.addEventListener('click',()=>{state.lighting=b.dataset.lighting!;document.querySelectorAll<HTMLButtonElement>('[data-lighting]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
+ document.querySelector<HTMLInputElement>('#wireframe')!.addEventListener('change',e=>{state.wireframe=(e.target as HTMLInputElement).checked;update();});
+ quality.addEventListener('click',()=>{if(viewer){viewer.dispose();viewer=undefined;stage.classList.remove('live');quality.textContent='Load interactive 3D';stats.textContent='Interactive 3D is paused.';}else{failed=false;void load();}});
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)update();}).observe(stage);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
+ window.addEventListener('pagehide',()=>{viewer?.dispose();viewer=undefined;});
+ void load();
+ </script>
+</body>
+</html>

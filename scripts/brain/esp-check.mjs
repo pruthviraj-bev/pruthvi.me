@@ -1,0 +1,33 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const url=process.env.STORY_URL||'http://127.0.0.1:8765/prototype/brain-story/',errors=[],stats=[];
+const context=await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:'screenshots/brain-esp/video',size:{width:1440,height:900}}});const page=await context.newPage();
+page.on('pageerror',e=>errors.push(e.stack));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+await page.addInitScript(()=>{window.draws=0;for(const name of ['drawElements','drawElementsInstanced','drawArrays','drawArraysInstanced']){const f=WebGL2RenderingContext.prototype[name];WebGL2RenderingContext.prototype[name]=function(...a){window.draws++;return f.apply(this,a)}}});
+await page.goto(url);await page.waitForSelector('.graphics-ready');await page.evaluate(()=>document.fonts.ready);
+async function seek(v,p=page){await p.evaluate(t=>scrollTo(0,(document.querySelector('.film').offsetHeight-innerHeight)*t),v);await p.waitForTimeout(140)}
+const metrics=()=>page.locator('#story-canvas').evaluate(n=>{n.dispatchEvent(new Event('metricsrequest'));return JSON.parse(n.dataset.metrics)});
+const hash=async()=>createHash('sha256').update(await page.locator('#story-canvas canvas').screenshot()).digest('hex');
+for(const v of [.16,.39,.46,.55,.59,.64,.68,.707,.724,.733,.748,.86,.98]){await seek(v);await page.screenshot({path:'screenshots/brain-esp/desktop-'+v+'.png'});const m=await metrics();delete m.pose;stats.push([v,m])}
+for(const v of [.16,.46,.59,.64,.86,.96]){await seek(v);const first=await hash();await seek(.98);await seek(.35);await seek(v);assert.equal(first,await hash(),'Reverse at '+v)}
+await seek(.68);await page.waitForTimeout(200);const pose=(await metrics()).pose;await page.waitForTimeout(450);assert.deepEqual(pose,(await metrics()).pose,'Display must not alter assembly');assert.ok(pose.power>.5,'Display should be powered on');assert.equal(await page.locator('#cat-video').count(),0,'No video element on the display');
+await seek(.86);await page.waitForTimeout(150);const idle=await page.evaluate(()=>window.draws);await page.waitForTimeout(300);assert.equal(idle,await page.evaluate(()=>window.draws));
+await seek(.64);const resizePose=(await metrics()).pose;await page.setViewportSize({width:1280,height:720});await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);await page.setViewportSize({width:1440,height:900});await seek(.64);assert.deepEqual(resizePose,(await metrics()).pose);
+await seek(.68);await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});await page.waitForTimeout(100);const hiddenCount=await page.evaluate(()=>window.draws);await page.waitForTimeout(200);assert.equal(hiddenCount,await page.evaluate(()=>window.draws));await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});await page.waitForTimeout(100);console.log('simulated hidden idle passed');
+await seek(.68);await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!document.body.classList.contains('graphics-ready'));assert.equal(await page.locator('body').evaluate(v=>v.classList.contains('graphics-ready')),false);await page.emulateMedia({reducedMotion:'no-preference'});await seek(.64);await page.waitForSelector('.graphics-ready');
+await seek(.64);await page.reload();await page.waitForSelector('.graphics-ready');await page.waitForTimeout(150);assert.ok(Math.abs(+(await page.locator('.film').getAttribute('data-progress'))-.64)<.01);
+await page.locator('.skip-story').focus();await page.keyboard.press('Enter');await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.activeElement.id),'story-text');
+for(const [name,w,h,reduced,fail,lite]of [['mobile',390,844,false,false,false],['small',360,800,false,false,false],['tablet',768,1024,false,false,false],['reduced',1440,900,true,false,false],['no-gl',1440,900,false,true,false],['lite',1440,900,false,false,true]]){
+ const p=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduced?'reduce':'no-preference'});p.on('pageerror',e=>errors.push(name+' '+e.message));p.on('response',r=>{if(r.status()>=400)errors.push(name+' '+r.status()+' '+r.url())});
+ if(fail)await p.addInitScript(()=>{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(n,...a){return n==='webgl2'?null:f.call(this,n,...a)}});
+ if(lite)await p.addInitScript(()=>localStorage.setItem('brain-story-lite','true'));
+ await p.goto(url);await p.evaluate(()=>document.fonts.ready);
+ if(!reduced)for(const v of [.55,.59,.64,.68,.724,.743,.86]){await seek(v,p);if(name==='mobile')await p.screenshot({path:'screenshots/brain-esp/mobile-'+v+'.png'})}
+ const m=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,heavy:performance.getEntriesByType('resource').filter(r=>/BrainScene|react-three-fiber|client\./.test(r.name)).length,video:performance.getEntriesByType('resource').filter(r=>/cat-loop\.(webm|mp4)/.test(r.name)).length,encoded:performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0)}));assert.equal(m.overflow,0);assert.equal(m.heavy,0);assert.equal(m.video,0);console.log(name,m);await p.close();
+}
+const plain=await browser.newPage({javaScriptEnabled:false});await plain.goto(url);assert.match(await plain.locator('.readable-story').innerText(),/my own project/);await plain.close();
+assert.deepEqual(errors,[]);console.log('all checks passed',JSON.stringify(stats));const video=page.video();await context.close();await video.saveAs('screenshots/brain-esp/verification.webm');
+for(const [name,start,end]of [['assembly',.535,.70],['screen-to-software',.665,.79],['forward-reverse',.50,.86]]){
+ const c=await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:'screenshots/brain-esp/video',size:{width:1440,height:900}}});const p=await c.newPage();await p.goto(url);await p.waitForSelector('.graphics-ready');for(let i=0;i<=50;i++)await seek(start+(end-start)*i/50,p);if(name==='forward-reverse')for(let i=50;i>=0;i--)await seek(start+(end-start)*i/50,p);await p.waitForTimeout(250);const v=p.video();await c.close();await v.saveAs('screenshots/brain-esp/'+name+'.webm');
+}
+await browser.close();

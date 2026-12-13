@@ -1,0 +1,15 @@
+# Local secrets and generated artifacts
+.env
+.env.*
+!.env.example
+node_modules/
+.astro/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+.collab/
+screenshots/**/video/

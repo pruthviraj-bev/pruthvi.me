@@ -1,0 +1,82 @@
+---
+import '../../styles/brain-review.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <meta name="robots" content="noindex,nofollow"/><meta name="theme-color" content="#191A1C"/>
+ <title>The parts I kept — model study</title><link rel="icon" href="data:,"/>
+</head>
+<body>
+ <a class="skip" href="#review-controls">Skip to model controls</a>
+ <header><a href="/" class="identity">pruthvi.me</a><span>Model study <span aria-hidden="true">/</span> 01</span><a href="#notes">About this study <span aria-hidden="true">↗</span></a></header>
+ <main>
+  <section class="review" aria-labelledby="study-title">
+   <div class="intro"><h1 id="study-title">The parts<br/><em>I kept.</em></h1><p>A small toy.<br/>A whole world inside.</p></div>
+   <div class="stage" role="img" aria-label="Miniature cream RC car with blue chassis, vermilion details and independently movable internal components.">
+    <picture class="still"><img id="model-still" src="/prototype/brain/renders/assembled.webp" srcset="/prototype/brain/renders/assembled-small.webp 640w, /prototype/brain/renders/assembled.webp 730w" sizes="(max-width: 900px) 100vw, 76vw" width="730" height="560" alt="Three-quarter view of the assembled miniature RC car." fetchpriority="high"/></picture>
+    <div id="model-canvas" aria-hidden="true"></div>
+   </div>
+   <p class="view-note" id="view-note">A study in miniature. Explore the parts below.</p>
+   <div class="controls" id="review-controls">
+    <div class="object-tabs" role="group" aria-label="Object to inspect"><button type="button" data-object="car" aria-pressed="true">RC car</button><button type="button" data-object="motor" aria-pressed="false">Motor & propeller</button></div>
+    <div class="sliders">
+     <label for="explosion">Take it apart <output id="explosion-value" for="explosion">0%</output></label>
+     <input id="explosion" type="range" min="0" max="100" step="1" value="0"/>
+     <div class="prop-control" hidden><label for="propeller">Attach the propeller <output id="propeller-value" for="propeller">0%</output></label><input id="propeller" type="range" min="0" max="100" step="1" value="0"/></div>
+    </div>
+    <fieldset><legend>Viewing angle</legend><div class="angle-buttons"><button data-angle="hero" aria-pressed="true">¾ view</button><button data-angle="side" aria-pressed="false">Side</button><button data-angle="front" aria-pressed="false">Front</button><button data-angle="top" aria-pressed="false">Above</button></div></fieldset>
+    <button id="quality" type="button">Load interactive 3D</button>
+   </div>
+  </section>
+  <section id="notes" class="notes"><h2>Curiosity starts<br/>with a closer look.</h2><div><p>This original miniature is a visual prototype for <em>A Ride Through My Brain</em>. Its body, wheels, battery, receiver and motor separate so you can see how the toy fits together.</p><p>The car is an original interpretation of childhood tinkering. Camera presets and the slider are review tools. The portrait entrance and cinematic scroll sequence will follow model approval.</p><a href="/">Back to pruthvi.me <span aria-hidden="true">↗</span></a></div></section>
+ </main>
+ <script>
+ import type {ReviewState} from '../../components/brain/ModelViewer';
+ const host=document.querySelector<HTMLElement>('#model-canvas')!;
+ const stage=document.querySelector<HTMLElement>('.stage')!;
+ const still=document.querySelector<HTMLImageElement>('#model-still')!;
+ const quality=document.querySelector<HTMLButtonElement>('#quality')!;
+ const note=document.querySelector<HTMLElement>('#view-note')!;
+ const slider=document.querySelector<HTMLInputElement>('#explosion')!;
+ const prop=document.querySelector<HTMLInputElement>('#propeller')!;
+ const state:ReviewState={explosion:0,angle:'hero',object:'car',attach:0};
+ let viewer:ReturnType<(typeof import('../../components/brain/ModelViewer'))['mount']>|undefined;
+ let loading=false,visible=true,failed=false;
+ const small=matchMedia('(max-width: 900px)');const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const savedata=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+ function image(){
+ let filename=state.object==='motor'?(state.attach>.5?'motor-propeller':'motor'):state.explosion>.125?(['assembled','exploded-25','exploded-50','exploded-75','exploded'][Math.round(state.explosion*4)]):state.angle==='side'?'side':state.angle==='front'?'front':state.angle==='top'?'top':'assembled';
+ if(state.object==='car'&&state.explosion>.125&&state.angle!=='hero')filename+='-'+state.angle;
+ still.src='/prototype/brain/renders/'+filename+'.webp';still.srcset='/prototype/brain/renders/'+filename+'-small.webp 640w, /prototype/brain/renders/'+filename+'.webp 730w';still.alt=state.object==='motor'?'Detailed miniature DC motor'+(state.attach>.5?' with attached propeller.':'.'):state.explosion>.3?'Exploded view revealing the car’s battery, receiver board, wheels and motor.':'Miniature RC car viewed from '+state.angle+'.';
+ }
+ function update(){
+ document.querySelector('#explosion-value')!.textContent=Math.round(state.explosion*100)+'%';
+ document.querySelector('#propeller-value')!.textContent=Math.round(state.attach*100)+'%';
+ image();stage.setAttribute('aria-label',still.alt);if(visible&&!document.hidden)viewer?.update({...state});
+ }
+ async function load(){
+ if(loading||viewer||failed)return;loading=true;quality.disabled=true;quality.textContent='Opening the model…';
+ try{
+  const probe=document.createElement('canvas').getContext('webgl2');if(!probe)throw new Error('WebGL unavailable');probe.getExtension('WEBGL_lose_context')?.loseContext();
+  if(import.meta.env.DEV)await import('@vitejs/plugin-react/preamble');
+  const {mount}=await import('../../components/brain/ModelViewer');viewer=mount(host,{...state});
+ }catch{failed=true;quality.disabled=false;quality.textContent='Retry interactive 3D';note.textContent='The still views remain available. Interactive graphics could not start.';}
+ finally{loading=false}
+ }
+ host.addEventListener('modelfailed',()=>{queueMicrotask(()=>{viewer?.dispose();viewer=undefined;failed=true;stage.classList.remove('live');quality.disabled=false;quality.textContent='Retry interactive 3D';note.textContent='Interactive graphics could not start. The still views remain available.'})});
+ host.addEventListener('modelready',(e)=>{stage.classList.add('live');quality.disabled=false;quality.textContent='Use still views';note.textContent='Drag to turn. Use the angle controls to reset.';Object.assign(host.dataset,{stats:JSON.stringify((e as CustomEvent).detail)});});
+ host.addEventListener('webglcontextlost',(e)=>{e.preventDefault();stage.classList.remove('live');note.textContent='Graphics paused. Still views are available.'},true);
+ host.addEventListener('webglcontextrestored',()=>{viewer?.update({...state});stage.classList.add('live')},true);
+ slider.addEventListener('input',()=>{state.explosion=+slider.value/100;update()});prop.addEventListener('input',()=>{state.attach=+prop.value/100;update()});
+ document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(b=>b.addEventListener('click',()=>{state.angle=b.dataset.angle!;document.querySelectorAll('[data-angle]').forEach(v=>v.setAttribute('aria-pressed',String(v===b)));update()}));
+ document.querySelectorAll<HTMLButtonElement>('[data-object]').forEach(b=>b.addEventListener('click',()=>{state.object=b.dataset.object!;document.querySelectorAll('[data-object]').forEach(v=>v.setAttribute('aria-pressed',String(v===b)));document.querySelector<HTMLElement>('.prop-control')!.hidden=state.object!=='motor';slider.disabled=state.object!=='car';update()}));
+ quality.addEventListener('click',()=>{if(viewer){viewer.dispose();viewer=undefined;stage.classList.remove('live');quality.textContent='Load interactive 3D';note.textContent='Still views. Interactive 3D is paused.';}else{failed=false;void load()}});
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)update()}).observe(stage);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+ window.addEventListener('pagehide',()=>{viewer?.dispose();viewer=undefined});
+ if(!small.matches&&!reduced.matches&&!savedata)void load();
+ </script>
+</body>
+</html>

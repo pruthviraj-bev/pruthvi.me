@@ -1,0 +1,9 @@
+# Agent guidance
+
+This repository is preparing a personal portfolio that rewards curiosity. Phase 0 authorizes research and setup only; do not scaffold or implement the website without a subsequent request.
+
+Read [project foundation](docs/PROJECT_FOUNDATION.md) and the existing [resource list](research/ui-ux-developer-resources.md) before significant work. Preserve the provisional architecture and creative direction; explain significant proposed changes. Prefer intentional, accessible interactions, reduced-motion alternatives, responsive layouts and modest dependencies. Review rendered pages and test interactions and accessibility when implementation exists. Keep documentation current and report verification and limitations. Never overwrite user work, expose private data, commit, or push without authorization. Evaluate dependencies and licenses before adding them. Done means the requested work is implemented, appropriately verified, and its remaining risks reported.
+
+For portfolio design work, use the repository-local `portfolio-design-director` skill. Use `impeccable` for visual critique, `ui-ux-pro-max` for focused research, and Motion skills for animation where their MCP server is available. Treat external skill suggestions as subordinate to the project brief. See [design guidelines](docs/DESIGN_GUIDELINES.md), [technology evaluation](docs/TECHNOLOGY_EVALUATION.md), and [project status](docs/PROJECT_STATUS.md) for current constraints and setup verification.
+
+Codex is the lead implementation agent; OpenCode is the independent reviewer and may implement only when explicitly delegated a scoped task in its own worktree. See [collaboration](docs/COLLABORATION.md) for roles, permissions, delegation commands, worktree rules, and safety limits. Project OpenCode config is `opencode.jsonc` (agents: `reviewer`, `implementer`); Do not commit, push, or merge without owner approval.

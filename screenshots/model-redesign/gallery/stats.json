@@ -1,0 +1,82 @@
+[
+ {
+  "name": "car-hero",
+  "statsLine": "undefined triangles · undefined meshes · live frame 101,794 tris / 72 calls",
+  "data": "{\"triangles\":101794,\"calls\":72,\"geometries\":72,\"textures\":2}"
+ },
+ {
+  "name": "car-exploded",
+  "statsLine": "101,794 triangles · 72 meshes · live frame 101,794 tris / 72 calls",
+  "data": "{\"triangles\":101794,\"calls\":72,\"geometries\":72,\"textures\":2,\"modelTriangles\":101794,\"modelMeshes\":72,\"model\":\"car\"}"
+ },
+ {
+  "name": "motor-attached",
+  "statsLine": "15,056 triangles · 11 meshes · live frame 15,056 tris / 11 calls",
+  "data": "{\"triangles\":15056,\"calls\":11,\"geometries\":83,\"textures\":2,\"modelTriangles\":15056,\"modelMeshes\":11,\"model\":\"motor\"}"
+ },
+ {
+  "name": "motor-front",
+  "statsLine": "15,056 triangles · 11 meshes · live frame 15,056 tris / 11 calls",
+  "data": "{\"triangles\":15056,\"calls\":11,\"geometries\":83,\"textures\":2,\"modelTriangles\":15056,\"modelMeshes\":11,\"model\":\"motor\"}"
+ },
+ {
+  "name": "esp32-assembled",
+  "statsLine": "42,346 triangles · 35 meshes · live frame 42,346 tris / 35 calls",
+  "data": "{\"triangles\":42346,\"calls\":35,\"geometries\":118,\"textures\":6,\"modelTriangles\":42346,\"modelMeshes\":35,\"model\":\"esp32\"}"
+ },
+ {
+  "name": "esp32-assembling",
+  "statsLine": "42,346 triangles · 35 meshes · live frame 37,010 tris / 29 calls",
+  "data": "{\"triangles\":37010,\"calls\":29,\"geometries\":118,\"textures\":6,\"modelTriangles\":42346,\"modelMeshes\":35,\"model\":\"esp32\"}"
+ },
+ {
+  "name": "radio-assembled",
+  "statsLine": "23,734 triangles · 27 meshes · live frame 23,734 tris / 27 calls",
+  "data": "{\"triangles\":23734,\"calls\":27,\"geometries\":145,\"textures\":8,\"modelTriangles\":23734,\"modelMeshes\":27,\"model\":\"radio\"}"
+ },
+ {
+  "name": "radio-exploded",
+  "statsLine": "23,734 triangles · 27 meshes · live frame 23,734 tris / 27 calls",
+  "data": "{\"triangles\":23734,\"calls\":27,\"geometries\":145,\"textures\":8,\"modelTriangles\":23734,\"modelMeshes\":27,\"model\":\"radio\"}"
+ },
+ {
+  "name": "box-open",
+  "statsLine": "16,872 triangles · 30 meshes · live frame 16,872 tris / 30 calls",
+  "data": "{\"triangles\":16872,\"calls\":30,\"geometries\":175,\"textures\":8,\"modelTriangles\":16872,\"modelMeshes\":30,\"model\":\"box\"}"
+ },
+ {
+  "name": "box-closed",
+  "statsLine": "16,872 triangles · 30 meshes · live frame 16,872 tris / 30 calls",
+  "data": "{\"triangles\":16872,\"calls\":30,\"geometries\":175,\"textures\":8,\"modelTriangles\":16872,\"modelMeshes\":30,\"model\":\"box\"}"
+ },
+ {
+  "name": "embedded-assembled",
+  "statsLine": "22,566 triangles · 21 meshes · live frame 22,566 tris / 21 calls",
+  "data": "{\"triangles\":22566,\"calls\":21,\"geometries\":196,\"textures\":11,\"modelTriangles\":22566,\"modelMeshes\":21,\"model\":\"embedded\"}"
+ },
+ {
+  "name": "embedded-separated",
+  "statsLine": "22,566 triangles · 21 meshes · live frame 19,878 tris / 18 calls",
+  "data": "{\"triangles\":19878,\"calls\":18,\"geometries\":196,\"textures\":11,\"modelTriangles\":22566,\"modelMeshes\":21,\"model\":\"embedded\"}"
+ },
+ {
+  "name": "software-assembled",
+  "statsLine": "16,002 triangles · 27 meshes · live frame 16,002 tris / 27 calls",
+  "data": "{\"triangles\":16002,\"calls\":27,\"geometries\":223,\"textures\":15,\"modelTriangles\":16002,\"modelMeshes\":27,\"model\":\"software\"}"
+ },
+ {
+  "name": "software-separated",
+  "statsLine": "16,002 triangles · 27 meshes · live frame 16,002 tris / 27 calls",
+  "data": "{\"triangles\":16002,\"calls\":27,\"geometries\":223,\"textures\":15,\"modelTriangles\":16002,\"modelMeshes\":27,\"model\":\"software\"}"
+ },
+ {
+  "name": "software-cinematic",
+  "statsLine": "16,002 triangles · 27 meshes · live frame 16,002 tris / 27 calls",
+  "data": "{\"triangles\":16002,\"calls\":27,\"geometries\":223,\"textures\":15,\"modelTriangles\":16002,\"modelMeshes\":27,\"model\":\"software\"}"
+ },
+ {
+  "name": "software-wireframe",
+  "statsLine": "16,002 triangles · 27 meshes · live frame 0 tris / 27 calls",
+  "data": "{\"triangles\":0,\"calls\":27,\"geometries\":223,\"textures\":15,\"modelTriangles\":16002,\"modelMeshes\":27,\"model\":\"software\"}"
+ }
+]

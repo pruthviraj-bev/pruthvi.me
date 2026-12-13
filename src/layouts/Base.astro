@@ -1,0 +1,53 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+const { title = 'pruthvi.me — A world in the making', description = 'A personal space built from curiosity.' } = Astro.props;
+const links = [['Home','/'],['Workshop','/workshop/'],['Lab','/lab/'],['Notebook','/notebook/'],['Museum','/museum/'],['Personal','/personal/']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content={description}/>
+  <meta name="theme-color" content="#07090d"/>
+  <link rel="icon" href="data:,"/>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-serif-latin-400-normal.woff2" crossorigin/>
+  <title>{title}</title>
+</head>
+<body id="top">
+  <a class="skip" href={Astro.url.pathname==='/' ? '#discover' : '#main'}>Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="pruthvi.me home">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="13"/>
+        <ellipse cx="20" cy="20" rx="21" ry="5" transform="rotate(-35 20 20)"/>
+        <circle cx="32" cy="7" r="2" fill="currentColor"/>
+      </svg>pruthvi.me
+    </a>
+    <button hidden class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu
+      <svg width="23" height="16" aria-hidden="true"><path d="M1 4h21M6 12h16"/></svg>
+    </button>
+    <nav id="main-nav" aria-label="Main navigation">
+      <ul>{links.map(([label,href]) => <li><a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a></li>)}</ul>
+    </nav>
+  </header>
+  <slot/>
+  <footer><a href="/">pruthvi.me</a><a href="#top">Back to top</a></footer>
+  <script>
+  
+  const button = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.querySelector<HTMLElement>('#main-nav')!;
+  if (button) button.hidden = false;
+  const header = document.querySelector('header')!;
+  function shade() { header.classList.toggle('shaded', scrollY > 32); }
+  shade();
+  window.addEventListener('scroll', shade, {passive:true});
+  window.addEventListener('pageshow', () => { close(); shade(); });
+  const close = (restore = false) => { button?.setAttribute('aria-expanded', 'false'); if (restore) button?.focus(); };
+  button?.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; button.setAttribute('aria-expanded', String(open)); if (open) nav?.querySelector<HTMLAnchorElement>('a')?.focus(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') close(true); });
+  document.addEventListener('click', event => { if (button?.getAttribute('aria-expanded') === 'true' && event.target instanceof Node && !nav?.contains(event.target) && !button.contains(event.target)) close(); });
+  header.addEventListener('focusout', event => { if (event.relatedTarget instanceof Node && !nav?.contains(event.relatedTarget) && event.relatedTarget !== button) close(); });
+  matchMedia('(min-width: 801px)').addEventListener('change', () => close());
+</script></body></html>
