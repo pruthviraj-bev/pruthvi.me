@@ -1,10 +1,69 @@
-# 3D model handoff — Phase 1: RC car, DC motor, propeller
+# 3D model handoff — for Codex (owner continues with Codex from here)
 
-Status: Phase 1 (car/motor/propeller) provisionally approved. Phase 2
-(ESP32, radio, collection box, embedded system, software application,
-model gallery, mobile assets) implemented and verified — **awaiting owner
-visual approval**; no commits made.
-Artist: OpenCode (3D). Integrator: Codex. No cinematic code was modified.
+## Read this first (state as of latest owner review round)
+
+All Phase 1 + Phase 2 model work is committed on `main`:
+`7e88435` (full site + collection), `87aea72` (smooth scrolling),
+`714cd1d` (regenerated check recordings), plus this handoff update.
+Working tree clean except gitignored `screenshots/**/video/` dumps.
+Owner continues development with Codex; OpenCode was 3D artist.
+
+**Current story state (owner-approved revisions, all verified by
+`story-check.mjs` + `esp-check.mjs` on the production build):**
+
+- Phase 1 RC car/motor/propeller and Phase 2 ESP32/radio/box/embedded/
+  software models, gallery (`/prototype/model-gallery/`) and regenerated
+  mobile stills are as documented below.
+- **No cuts:** the RC→radio handoff at global p=.34 is continuous. The
+  expansion motor/propeller start at the exact transform BrainScene ends
+  on (pos (.6,1.7,0), scale 1.55, rotY .28, blade angle .75π constant);
+  the car shell/chassis (motor hidden) exits frame right/back until
+  p=.385 while the radio flies in from back-left (−3.5,3.0,13 → 0,1.8,8,
+  phase .34–.385) and settles. Camera pos/target/FOV matched at .34
+  (expansion fov now 34+6·phase(p,.34,.76)).
+- **Motor ends in the box:** salvaged motor+propeller travel to the
+  collection box, descend inside (scale .48) and hide at p<.515 as the
+  lid closes. No connection tubes and no travelling pulse sphere remain
+  anywhere (deleted from `expansion.ts`).
+- **Display is animated text, not video:** `esp32-project.ts` owns a
+  deterministic 512² canvas texture ("HI," / "LOL" + drawn laughing face)
+  redrawn from `assemble(t)` (letters bounce while powering on via
+  phase(t,.86,.94), settle at t=1). The `<video>` element, quad match-cut
+  overlay and BrainScene `setTexture` video path were removed from
+  `brain-story.astro/.ts` and `BrainScene.tsx`; `StoryInput.video` is
+  gone. `screenQuad()`/`setTexture()` remain on the model. The kid-dance
+  loop prepared by `prepare-display-video.py` and the older cat loop are
+  unreferenced files still on disk in `public/prototype/brain/esp/`
+  (rights unresolved — do not publish). `esp-check.mjs` was updated
+  (no-video-element, powered-display, idle assertions).
+- **Breadboard entrance:** slides/rises in from below-left
+  (−5,−4.5 → 0) over assemble phase 0–.22; board/LCD/buttons also drift
+  from the box direction (−x). Final assembled transforms unchanged.
+- **Pacing:** film is 2400svh desktop / 2000svh mobile
+  (`brain-story.css`). Propeller attach window widened
+  (phase .855–.955, spin .925–1 × .75π) in `BrainScene.tsx`.
+- **Smooth wheel scrolling:** `brain-story.ts` exponentially eases
+  progress toward the scroll target (small deltas glide ~120ms, settled
+  snapped at <.0004; jumps >.02 — keyboard/seeks/restore — snap
+  instantly; disabled under reduced motion). Deterministic checks
+  unaffected (they seek, which snaps).
+
+**Contracts Codex must not break** (unchanged since Phase 1/2 unless noted):
+model return shapes and group names/bases/pivots in the sections below;
+`esp32-project` `assemble()` windows + screenMaterial power behaviour;
+`screenQuad()` constants. Cinematic files now shared-edit territory per
+owner direction (expansion/BrainScene/brain-story were touched for the
+revisions above) — keep edits surgical and re-run both check suites.
+
+**To verify locally:** `npm run build`, serve `dist/` on 8765, then
+`CHROME_BIN=$HOME/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome node scripts/brain/story-check.mjs`
+and `... esp-check.mjs` (both pass at handoff). Dev server:
+`npm run dev -- --host 127.0.0.1 --port 4321`, routes `/prototype/brain/`,
+`/prototype/brain-story/`, `/prototype/model-gallery/`.
+
+---
+
+## Phase 1 detail (historical)
 
 Before/after captures: `screenshots/model-redesign/before/` vs
 `screenshots/model-redesign/after3/` (hero, side, front, top, exploded 50/100,
